@@ -1,0 +1,26 @@
+# Render Blueprint: creates the web service in one step.
+# In Render: New > Blueprint > pick this repository. Render then asks for the
+# values marked "sync: false" (your API keys); they are never stored in git.
+services:
+  - type: web
+    name: live-interpretation
+    runtime: node
+    plan: free # "starter" ($7/month) stays awake; "free" sleeps after 15 idle minutes
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: TRANSLATE_MODEL
+        value: claude-haiku-5-5
+      - key: TRANSLATE_EFFORT
+        value: low
+      - key: STT_MODEL
+        value: whisper-large-v3
+      - key: TTS_PROVIDER
+        value: browser
