@@ -225,7 +225,13 @@ export default function JoinRoomPage() {
 
       {/* Bottom bar: audio controls, within thumb reach */}
       <footer className="border-t border-slate-800 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {audioOn && player.voiceMissing && (
+        {joined && broadcast.live && language === broadcast.sourceLanguage && (
+          <p className="mx-auto mb-2 max-w-2xl text-sm text-amber-300" role="status">
+            The speaker is talking in {speakerLanguage}, the language you chose, so there is no
+            interpretation audio, only subtitles. Choose another language to hear it interpreted.
+          </p>
+        )}
+        {audioOn && player.voiceMissing && language !== broadcast.sourceLanguage && (
           <p className="mx-auto mb-2 max-w-2xl text-sm text-amber-300" role="status">
             This phone has no {LANGUAGES.find((l) => l.code === language)?.label} voice, so this language is
             subtitles only.

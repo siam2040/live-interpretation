@@ -13,6 +13,7 @@ const { Server } = require('socket.io');
 const { LANGUAGES } = require('./lib/languages');
 const audioPipeline = require('./lib/audio-pipeline');
 const { configProblems } = require('./lib/config');
+const { checkKeys } = require('./lib/ai-clients');
 
 const dev = process.env.NODE_ENV !== 'production';
 // Listen on every network address. (Not HOSTNAME: Linux hosts such as Render
@@ -90,6 +91,15 @@ app.prepare().then(() => {
 
   const setupProblems = configProblems();
   setupProblems.forEach((problem) => console.warn(`[setup] ${problem}`));
+  // Try the keys once at startup so a wrong key shows up as a clear message
+  // (in this log and on the host's screen) instead of failed phrases later.
+  checkKeys()
+    .then((problems) => {
+      problems.forEach((problem) => console.warn(`[setup] ${problem}`));
+      setupProblems.push(...problems);
+      if (!setupProblems.length) console.log('[setup] Speech-to-text and Claude keys work.');
+    })
+    .catch((err) => console.warn('[setup] Could not check the API keys:', err.message));
 
   function tellHost(roomId, event, payload) {
     const room = rooms.get(roomId);
@@ -108,6 +118,7 @@ app.prepare().then(() => {
       io.to(languageChannel(roomId, language)).emit('interp:audio', payload),
     onTranscript: (roomId, payload) => tellHost(roomId, 'interp:source', payload),
     onError: (roomId, message) => tellHost(roomId, 'pipeline:error', { message }),
+    onRecovered: (roomId) => tellHost(roomId, 'pipeline:ok'),
   });
 
   function sendStatsToHost(roomId) {

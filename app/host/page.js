@@ -98,15 +98,15 @@ export default function HostPage() {
 
     const onDisconnect = () => setConnected(false);
     const onStats = (next) => setStats(next);
-    const onHeard = ({ text }) => {
-      setHeard(text);
-      setPipelineError(''); // it is working again
-    };
+    const onHeard = ({ text }) => setHeard(text);
     const onPipelineError = ({ message }) => setPipelineError(message);
+    // Sent only once interpretation actually reaches listeners again.
+    const onPipelineOk = () => setPipelineError('');
 
     socket.on('connect', onConnect);
     socket.on('interp:source', onHeard);
     socket.on('pipeline:error', onPipelineError);
+    socket.on('pipeline:ok', onPipelineOk);
     socket.on('disconnect', onDisconnect);
     socket.on('room:stats', onStats);
     socket.connect();
@@ -117,6 +117,7 @@ export default function HostPage() {
       socket.off('room:stats', onStats);
       socket.off('interp:source', onHeard);
       socket.off('pipeline:error', onPipelineError);
+      socket.off('pipeline:ok', onPipelineOk);
       socket.disconnect();
     };
   }, []);
